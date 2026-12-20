@@ -32,6 +32,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .planv{position:absolute;inset:0;background:#e6ddcf}.planv svg{width:100%;height:100%;display:block}
 .planv.meas{cursor:crosshair}
 .lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fade{position:absolute;inset:0;background:#1b1815;opacity:0;pointer-events:none;transition:opacity .4s ease;z-index:2}.fade.on{opacity:.94}
 .lb3{position:absolute;left:0;top:0;pointer-events:auto;border:0;border-radius:10px;padding:4px 10px 5px;background:rgba(255,250,243,.93);color:#26211c;box-shadow:0 2px 10px rgba(30,20,10,.22);display:flex;flex-direction:column;align-items:center;line-height:1.15;white-space:nowrap;font-size:13px}
 .lb3 b{font-weight:800}.lb3 span{font-weight:600;color:#6e6357}
 .lb3.sel{background:#2d2a27;color:#fff}.lb3.sel span{color:#e9d4a8}.lb3.off{display:none!important}
@@ -125,6 +126,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
   <section class="stage" id="stage">
     <div id="gl"></div>
     <div id="lbls" class="lbls"></div>
+    <div class="fade" id="fade"></div>
     <div id="planv" class="planv" hidden></div>
     <div class="tools ui" id="tools"></div>
     <div class="cta ui" id="cta" hidden><button class="pri" id="go-tour">Take the guided tour</button><button id="go-walk">Walk inside yourself</button></div>
@@ -247,7 +249,7 @@ window.HD = (() => {
      sp: [24.4, 64.65, 21.6, 69.5], d: 'Bathroom 2 now sits at the back of the house and opens from the dressing area through a 2′6″ sliding door. A vanity basin, a WC on the back wall and a glass-screened shower under a high window.',
      f: ['Sliding door from the dressing', 'Shower + WC + vanity', 'Window on the back wall']},
     {id: 'garden', n: 'Side path', lv: 'o', c: '#e4dccd', r: [[29, 15.5, 31, 73], [2, 71, 29, 73], [0, 20, 2, 73]], dim: '2′ wide, all round',
-     sp: [30, 17.2, 30, 45], d: 'A 2′ stone path all round the house. Step in from the carport on the north side, walk along the side and across the back, and come down the south side to the foot of the stair. Creepers on the walls keep it green.',
+     sp: [30, 17.2, 30, 45], d: 'A 2′ stone path all round the house. Step in from the carport on the north side, walk along the side and across the back, and come down the south side as far as the stair. Creepers on the walls keep it green.',
      f: ['2′ stone path', 'Creepers on the walls', 'Back planter', 'Wall lights for the evening']},
     {id: 'terrace', n: 'Terrace', lv: 'r', c: '#d8c8b2', r: [[2, 20, 29, 71], [0, .25, 31, 16.5 - 7 * tr], [10, 16.5 - 7 * tr, 31, 20]], a: 1896, dim: '27′ × 51′ + front deck',
      sp: [24, 24, 8, 60, 'r'], d: 'The open roof, reached by the outside stair. The carport roof in front is part of it, so you get the 27′ × 51′ house roof plus a 31′-wide deck over the cars. The water tank sits in the south-west corner, the highest point, as Vastu prefers.',
@@ -1294,6 +1296,8 @@ window.HN = (() => {
   const P = {x: 15.5, y: -6, h: 0, hs: 0, a: Math.PI / 2, p: 0};
   let active = null, cb = {}, keys = {}, joy = {x: 0, y: 0}, goal = null, stuck = 0, room = null, bob = 0, spin = null;
   const [B0, B1] = S.band, [L0, L1] = S.xL, HO = S.hole, CP = S.canopy, TAU = Math.PI * 2, SPIN = 7.5;
+  // guided tour pace: walking speed (ft/s), speeding up and slowing down (ft/s²), and the slower turn at stops (s)
+  const TV = 3.1, ACC = 2, DEC = 1.5, TSPIN = 10;
   const ease = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
   const boxes = [];
 
@@ -1374,6 +1378,8 @@ window.HN = (() => {
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   const turnTo = (a, dt, rate) => { const d = wrap(a - P.a); P.a += Math.sign(d) * Math.min(Math.abs(d), rate * dt); return Math.abs(d); };
   const pitchTo = (p, dt) => { P.p += (p - P.p) * Math.min(1, dt * 3); };
+  // a gentle turn: eases into the new direction, never faster than max (rad/s)
+  const glide = (a, dt, max) => { const d = wrap(a - P.a), s = Math.min(Math.abs(d), Math.min(max, Math.abs(d) * 2.4 + .05) * dt); P.a += Math.sign(d) * s; return Math.abs(d); };
   // a slow full turn on the spot
   function spinStart() { spin = {t: 0, a0: P.a}; goal = null; cb.onSpin && cb.onSpin(true); }
   function spinEnd() { if (!spin) return; spin = null; cb.onSpin && cb.onSpin(false); }
@@ -1409,7 +1415,9 @@ window.HN = (() => {
     {p: [16.5, -12], look: [15.5, 22, 9], say: ['Welcome home', 'Your east-facing home on a 31′ × 74′ plot. A wood-ceiling carport covers the whole front and an open stair climbs to the roof. We walk in along the stone path between the cars.']},
     {p: [16.5, -3], look: [9.5, 9, 2.5], room: 'parking'}, {p: [7, -2.8], look: [2.3, 6.5, 1.4], room: 'bikes'},
     {p: [16.5, -2]}, {p: [17.3, 15]}, {p: [18.6, 16.7]}, {p: [27.8, 16.8]}, {p: [30, 18.4], look: [30, 46, 3.6], room: 'garden'},
-    {p: [27.8, 16.8]}, {p: [18.6, 16.7]}, {p: [16.5, 18.2]}, {p: [16.5, 19]}, {p: [16.5, 22.5]}, {p: [16.3, 31.5], look: [24.5, 22.5, 3.6], room: 'living', spin: 1},
+    {p: [30, 72], look: [2, 72, 3.6], room: 'garden', say: ['Back path', 'The path turns across the back of the house: 2′ wide, with a low planter along the back wall, creepers on the walls and lights for the evening.']},
+    {p: [1, 72], look: [1, 22, 3.6], room: 'garden', say: ['South side path', 'Back down the south side, between the house and the creeper wall. The path ends at the outside stair, which fills the front corner of the plot, so from there we go back round to the front door.']},
+    {p: [1, 26]}, {p: [16.5, 12.5], cut: 1}, {p: [16.5, 18.2]}, {p: [16.5, 19]}, {p: [16.5, 22.5]}, {p: [16.3, 31.5], look: [24.5, 22.5, 3.6], room: 'living', spin: 1},
     {p: [15.6, 36.5]}, {p: [16.4, 37.7]}, {p: [19.2, 37.7], look: [25.5, 45, 3], room: 'dining', spin: 1},
     {p: [26.5, 37.7], face: [23, 41.75]}, {p: [26.5, 45.5], face: [23, 41.75]}, {p: [19, 45.6], face: [23, 41.75]}, {p: [19, 40.5], face: [23, 41.75]}, {p: [16, 39.6]}, {p: [15.4, 33]}, {p: [15.2, 28.5]}, {p: [11.5, 28.5]}, {p: [8.5, 27], look: [6.5, 21, 3.6], room: 'kitchen', spin: 1},
     {p: [5.25, 30]}, {p: [5.25, 35], look: [5, 40.5, 2.5], room: 'utility', spin: 1},
@@ -1428,7 +1436,17 @@ window.HN = (() => {
     {p: [16.5, 3.2], look: [15.5, -20, 9], end: 1, say: ['That’s the whole home', '2 bedrooms, 3 bathrooms, a pooja room, utility, a carport for two cars and a roof terrace. Pick any room to see its size, or walk around on your own.']},
   ];
   const STOPS = TOUR.map((s, i) => s.look ? i : -1).filter(i => i >= 0);
-  const tour = {i: 0, hold: false, t: 0, paused: false, a0: null, free: false};
+  const tour = {i: 0, hold: false, t: 0, paused: false, a0: null, free: false, v: 0, w: 0, fading: false};
+  // where the walk halts (a stop, or the end before a fade), how far each point is from the next halt, and how fast it can take each corner
+  const halts = i => !!(TOUR[i].look || (TOUR[i + 1] && TOUR[i + 1].cut));
+  const seg = (i, j) => Math.hypot(TOUR[j].p[0] - TOUR[i].p[0], TOUR[j].p[1] - TOUR[i].p[1]);
+  const AHEAD = TOUR.map(() => 0), CORNER = TOUR.map(() => 0);
+  for (let i = TOUR.length - 2; i >= 0; i--) AHEAD[i] = halts(i) ? 0 : seg(i, i + 1) + AHEAD[i + 1];
+  for (let i = 1; i < TOUR.length - 1; i++) {
+    if (halts(i) || TOUR[i].cut) continue;
+    const [a, b, c] = [TOUR[i - 1].p, TOUR[i].p, TOUR[i + 1].p];
+    CORNER[i] = TV * Math.max(.25, 1 - Math.abs(wrap(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]))) / 2);
+  }
   function stopInfo(i) {
     const st = TOUR[i], k = STOPS.indexOf(i), rm = st.room && D.byId[st.room];
     return {i, n: k + 1, of: STOPS.length, room: st.room, spin: !!st.spin, title: st.say ? st.say[0] : rm.n, size: rm ? D.dims(rm) : '', area: rm ? D.area(rm) : 0, text: st.say ? st.say[1] : rm.d, end: !!st.end};
@@ -1436,6 +1454,7 @@ window.HN = (() => {
   function simulate(from, to, h) {
     let x = TOUR[from].p[0], y = TOUR[from].p[1];
     for (let k = from + 1; k <= to; k++) {
+      if (TOUR[k].cut) { [x, y] = TOUR[k].p; h = nearest(cands(x, y), h); continue; }
       const [tx, ty] = TOUR[k].p, n = Math.ceil(Math.hypot(tx - x, ty - y) / .3);
       for (let j = 1; j <= n; j++) h = nearest(cands(x + (tx - x) * j / n, y + (ty - y) * j / n), h);
       x = tx; y = ty;
@@ -1443,32 +1462,56 @@ window.HN = (() => {
     return h;
   }
   function jump(i) {
-    tour.i = i; tour.hold = !!TOUR[i].look; tour.t = 0; tour.a0 = null; tour.free = false;
+    tour.i = i; tour.hold = !!TOUR[i].look; tour.t = 0; tour.a0 = null; tour.free = false; tour.v = 0; tour.w = 0;
     P.x = TOUR[i].p[0]; P.y = TOUR[i].p[1]; P.h = P.hs = simulate(0, i, 0);
     if (TOUR[i].look) { const [lx, ly, lz] = TOUR[i].look; P.a = Math.atan2(ly - P.y, lx - P.x); P.p = Math.atan2(lz - P.h - EYE, Math.hypot(lx - P.x, ly - P.y)); cb.onTour && cb.onTour(stopInfo(i)); }
   }
+  // fade out, carry on from point i (a new part of the tour), fade back in
+  function cutTo(i) {
+    tour.fading = true; tour.v = 0; tour.w = 0;
+    const go = () => {
+      tour.fading = false; if (active !== 'tour') return;
+      const [x, y] = TOUR[i].p, n = TOUR[i + 1].p;
+      P.x = x; P.y = y; P.h = P.hs = nearest(cands(x, y), .15); P.a = Math.atan2(n[1] - y, n[0] - x); P.p = -.05; tour.i = i + 1;
+    };
+    cb.onFade ? cb.onFade(go) : go();
+  }
+  // Next room / Back: a short fade instead of a hard cut
+  function fadeJump(k) {
+    if (tour.fading) return;
+    tour.fading = true;
+    const go = () => { tour.fading = false; if (active === 'tour') jump(k); };
+    cb.onFade ? cb.onFade(go) : go();
+  }
   function tourUpdate(dt) {
-    if (tour.paused) return;
+    if (tour.paused || tour.fading) return;
     const st = TOUR[tour.i];
     if (!tour.hold) {
-      const [tx, ty] = st.p, dx = tx - P.x, dy = ty - P.y, dd = Math.hypot(dx, dy), step = 5.2 * dt;
-      // a point with face: walk there while looking at that spot (round the dining table)
-      if (dd > .05) { const f = st.face; turnTo(f ? Math.atan2(f[1] - P.y, f[0] - P.x) : Math.atan2(dy, dx), dt, 2.6); pitchTo(f ? -.3 : inS(P.x, P.y) ? .16 : -.05, dt); }
-      if (dd <= step) { P.x = tx; P.y = ty; } else { P.x += dx / dd * step; P.y += dy / dd * step; bob += dt * 9; }
+      if (st.cut) { tour.w += dt; if (tour.w > .7) cutTo(tour.i); return; }
+      const [tx, ty] = st.p, dx = tx - P.x, dy = ty - P.y, dd = Math.hypot(dx, dy), f = st.face;
+      // turn gently; a point with face: walk there while looking at that spot (round the dining table)
+      const off = dd > .05 ? glide(f ? Math.atan2(f[1] - P.y, f[0] - P.x) : Math.atan2(dy, dx), dt, 1.25) : 0;
+      if (dd > .05) pitchTo(f ? -.3 : inS(P.x, P.y) ? .16 : -.05, dt);
+      // ease in and out: slower on the stair and while the view is still turning, easing off for each corner and to a halt at each stop
+      const corner = halts(tour.i) ? 0 : CORNER[tour.i], ahead = halts(tour.i) ? 0 : AHEAD[tour.i];
+      const vmax = Math.max(.3, Math.min((inS(P.x, P.y) ? .75 : 1) * TV * (f ? 1 : Math.max(.2, 1 - off / 1.2)), Math.sqrt(corner * corner + 2 * DEC * dd), Math.sqrt(2 * DEC * (dd + ahead)) + .2));
+      tour.v += Math.max(-2.5 * dt, Math.min(ACC * dt, vmax - tour.v));
+      const step = tour.v * dt, there = dd <= Math.max(step, .02);
+      if (there) { P.x = tx; P.y = ty; } else { P.x += dx / dd * step; P.y += dy / dd * step; bob += dt * tour.v * 1.7; }
       P.h = nearest(cands(P.x, P.y), P.h);
-      if (dd <= step) {
-        if (st.look) { tour.hold = true; tour.t = 0; tour.a0 = null; tour.free = false; cb.onTour && cb.onTour(stopInfo(tour.i)); }
-        else tour.i++;
+      if (there) {
+        if (st.look) { tour.hold = true; tour.t = 0; tour.a0 = null; tour.free = false; tour.v = 0; cb.onTour && cb.onTour(stopInfo(tour.i)); }
+        else { tour.i++; tour.w = 0; }
       }
     } else {
       const [lx, ly, lz] = st.look, T0 = 1.6, user = performance.now() - (tour.user || 0) < 2500;
       if (user && tour.a0 !== null) tour.free = true;
       tour.t += dt;
-      if (st.spin && !tour.free && tour.t >= T0 && tour.t < T0 + SPIN) {
+      if (st.spin && !tour.free && tour.t >= T0 && tour.t < T0 + TSPIN) {
         if (tour.a0 === null) tour.a0 = P.a;
-        P.a = tour.a0 + ease((tour.t - T0) / SPIN) * TAU; pitchTo(-.04, dt);
-      } else if (!user) { turnTo(Math.atan2(ly - P.y, lx - P.x), dt, 1.6); pitchTo(Math.atan2(lz - P.h - EYE, Math.hypot(lx - P.x, ly - P.y)), dt); }
-      if (tour.t > (st.end ? 1e9 : st.spin ? T0 + SPIN + 1.6 : 5.5)) { if (tour.i < TOUR.length - 1) { tour.i++; tour.hold = false; } }
+        P.a = tour.a0 + ease((tour.t - T0) / TSPIN) * TAU; pitchTo(-.04, dt);
+      } else if (!user) { glide(Math.atan2(ly - P.y, lx - P.x), dt, 1); pitchTo(Math.atan2(lz - P.h - EYE, Math.hypot(lx - P.x, ly - P.y)), dt); }
+      if (tour.t > (st.end ? 1e9 : st.spin ? T0 + TSPIN + 1.8 : 7)) { if (tour.i < TOUR.length - 1) { tour.i++; tour.hold = false; tour.w = 0; } }
     }
   }
 
@@ -1528,8 +1571,9 @@ window.HN = (() => {
     spin() { if (active === 'walk') { spin ? spinEnd() : spinStart(); } else if (active === 'tour' && tour.hold) { tour.t = 1.6; tour.a0 = null; tour.free = false; tour.user = 0; if (!TOUR[tour.i].spin) { TOUR[tour.i].spin = 2; } } },
     get spinning() { return !!spin; },
     tourStart() { active = 'tour'; tour.paused = false; HW.cam.fov = 66; HW.cam.updateProjectionMatrix(); jump(0); },
-    tourNext() { const k = STOPS.find(i => i > tour.i); if (k !== undefined) jump(k); },
-    tourPrev() { const cur = tour.hold ? tour.i : STOPS.filter(i => i < tour.i).pop(); const k = STOPS.filter(i => i < cur).pop(); jump(k !== undefined ? k : STOPS[0]); },
+    // while walking, tour.i is the stop being walked to, so Next goes there rather than past it
+    tourNext() { const k = STOPS.find(i => tour.hold ? i > tour.i : i >= tour.i); if (k !== undefined) fadeJump(k); },
+    tourPrev() { const cur = tour.hold ? tour.i : STOPS.filter(i => i < tour.i).pop(); const k = STOPS.filter(i => i < cur).pop(); fadeJump(k !== undefined ? k : STOPS[0]); },
     tourPause(v) { tour.paused = v; },
     get active() { return active; }, get pose() { return {...P}; }, STOPS, TOUR,
   };
@@ -1817,6 +1861,7 @@ window.HN = (() => {
       onRoom: id => { if (st.mode !== 'walk' || !id) return; const rm = D.byId[id]; select(id, {quiet: true}); toast(rm.n, `${D.dims(rm)} · ${fmt(D.area(rm))} sq ft`); visit(id); },
       onPose: (x, y, a) => { if (me) me.innerHTML = HP.meMarkup(x, y, a, false); },
       onTour,
+      onFade: fn => { const f = $('#fade'); f.classList.add('on'); setTimeout(() => { fn(); setTimeout(() => f.classList.remove('on'), 80); }, 400); },
       onSpin: v => { const b = document.getElementById('t-turn'); if (b && st.mode === 'walk') b.setAttribute('aria-pressed', v); },
     });
     miniBuild(); select(st.sel, {quiet: true});
