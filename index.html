@@ -168,6 +168,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 window.HD = (() => {
   const FZ = 1.5, CZ = 11.5, CEIL = 11;           // floor level (18" plinth), roof top, ceiling underside
   const HOUSE = [2, 20, 29, 71];                   // outer face of the house walls
+  const BEDS = [[29, 2.5, 31, 15.5], [0, 73, 31, 74]];   // raised planters: by the front pillar, and along the back wall
   // Outside stair: flight A climbs along the front wall from the main door towards the south corner,
   // a square landing, then flight B climbs towards the road and comes out on the carport roof.
   const r = CZ / 20, tr = 10 / 12;
@@ -245,9 +246,9 @@ window.HD = (() => {
     {id: 'bath2', n: 'Bathroom 2', c: '#dfe5e2', r: [[20.75, 63.75, 28.25, 70.25]], typ: [35, 50], lp: [23.85, 65.7, 3.1], lpw: [23.85, 65.45, 3.3],
      sp: [24.4, 64.65, 21.6, 69.5], d: 'Bathroom 2 now sits at the back of the house and opens from the dressing area through a 2′6″ sliding door. A vanity basin, a WC on the back wall and a glass-screened shower under a high window.',
      f: ['Sliding door from the dressing', 'Shower + WC + vanity', 'Window on the back wall']},
-    {id: 'garden', n: 'Planters', lv: 'o', c: '#a9bd8f', r: [[0, 20, 2, 74], [2, 71, 29, 74], [29, 2.5, 31, 74]], dim: '2′ sides, 3′ back',
-     sp: [30, -5, 30, 22], d: 'A green border of plants along both sides and the back of the house, 2′ wide on the sides and 3′ at the back, with tall tropical plants by the front pillar.',
-     f: ['Shades the side walls', 'Privacy from neighbours', 'Drip-watered']},
+    {id: 'garden', n: 'Side path', lv: 'o', c: '#e4dccd', r: [[29, 15.5, 31, 73], [2, 71, 29, 73], [0, 20, 2, 73]], dim: '2′ wide, all round',
+     sp: [30, 17.2, 30, 45], d: 'A 2′ stone path all round the house. Step in from the carport on the north side, walk along the side and across the back, and come down the south side to the foot of the stair. Creepers on the walls keep it green.',
+     f: ['2′ stone path', 'Creepers on the walls', 'Back planter', 'Wall lights for the evening']},
     {id: 'terrace', n: 'Terrace', lv: 'r', c: '#d8c8b2', r: [[2, 20, 29, 71], [0, .25, 31, 16.5 - 7 * tr], [10, 16.5 - 7 * tr, 31, 20]], a: 1896, dim: '27′ × 51′ + front deck',
      sp: [24, 24, 8, 60, 'r'], d: 'The open roof, reached by the outside stair. The carport roof in front is part of it, so you get the 27′ × 51′ house roof plus a 31′-wide deck over the cars. The water tank sits in the south-west corner, the highest point, as Vastu prefers.',
      f: ['House roof + front deck', 'Water tank in the south-west', 'Glass railing at the front']},
@@ -359,7 +360,7 @@ window.HD = (() => {
     return {plot, built, open: plot - built, carpet, walls: built - carpet};
   })();
 
-  return {FZ, CZ, CEIL, HOUSE, STAIR, ROOMS, WALLS, FURN, ft, area, box, dims, inR, byId, roomAt, totals};
+  return {FZ, CZ, CEIL, HOUSE, BEDS, STAIR, ROOMS, WALLS, FURN, ft, area, box, dims, inR, byId, roomAt, totals};
 })();
 
 </script>
@@ -501,7 +502,10 @@ window.HP = (() => {
     o += R(-60, -14, 91, -1.2, `fill="#3d3f43"`) + R(-60, -1.2, 91, 0, `fill="#cdc5b8"`);
     for (let x = -58; x < 90; x += 6) o += L(x, -6.4, x + 3, -6.4, `stroke="#e8e3da" stroke-width=".3"`);
     o += R(0, 0, 31, 74, `fill="#efe9df" stroke="none"`);
-    for (const rm of D.ROOMS) if (rm.lv !== 'r') for (const q of rm.r) o += R(...q, `fill="${rm.id === 'garden' ? 'url(#leaf)' : rm.c}" stroke="none"`);
+    for (const rm of D.ROOMS) if (rm.lv !== 'r') for (const q of rm.r) o += R(...q, `fill="${rm.id === 'garden' ? 'url(#stone)' : rm.c}" stroke="none"`);
+    for (const q of D.BEDS) o += R(...q, `fill="url(#leaf)" stroke="none"`);
+    // creepers along the inner faces of the side compound walls
+    o += R(0, 20.3, .22, 73, `fill="#6f9455"`) + R(30.78, 16, 31, 73, `fill="#6f9455"`);
     for (const q of D.byId.parking.r.concat(D.byId.bikes.r)) o += R(...q, `fill="url(#pav)" stroke="none"`);
     o += L(14.75, 0, 14.75, 17, `stroke="#b9ae9e" stroke-width=".07"`) + L(18.25, 0, 18.25, 17, `stroke="#b9ae9e" stroke-width=".07"`);
     for (const y of [17, 18, 19]) o += L(14.75, y, 18.25, y, `stroke="${LINE}" stroke-width=".07"`);
@@ -550,6 +554,8 @@ window.HP = (() => {
         `<text x="${n(X)}" y="${n(top + (lines.length - 1) * fs * 1.05 + ds * 1.25)}" font-size="${n(ds)}" fill="#6a5d50" font-weight="600" text-anchor="middle">${D.dims(rm)}</text></g>`;
     }
     { const [rx, ry] = P(wide ? 15.5 : 3.5, -3.6); o += `<text x="${n(rx)}" y="${n(ry)}" font-size="1.3" fill="#f2ede4" font-weight="700" text-anchor="middle" dominant-baseline="middle"${wide ? ` transform="rotate(-90 ${n(rx)} ${n(ry)})"` : ''}>Road (east)</text>`; }
+    { const at = `fill="#5c5046" font-weight="700" text-anchor="middle" dominant-baseline="middle"`;
+      o += `<g class="lb" data-r="garden">` + T(30, 46, .9, '2′ side path', at, 1) + T(1, 46, .9, '2′ side path', at, 1) + T(15.5, 72, .9, '2′ path', at, 0) + '</g>'; }
     for (const [txt, x, y] of [['NE', 30, 22.2], ['SE', 1, 22.2], ['SW', 1, 72.2], ['NW', 30, 72.2]]) o += T(x, y, .95, txt, `fill="#9a6b1f" font-weight="800" text-anchor="middle" dominant-baseline="middle"`);
     // north arrow: north is +x
     const [ax, ay] = P(34, 8), [bx, by] = P(37, 8);
@@ -568,6 +574,7 @@ window.HP = (() => {
       <defs>
         <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2d2a27"/></marker>
         <pattern id="leaf" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><rect width="1.6" height="1.6" fill="#93ad78"/><circle cx=".45" cy=".5" r=".42" fill="#6f9455"/><circle cx="1.2" cy="1.15" r=".38" fill="#5f8648"/><circle cx="1.25" cy=".35" r=".12" fill="#f4f1e6"/></pattern>
+        <pattern id="stone" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#cfc4b2"/><rect x=".06" y=".06" width=".88" height=".88" rx=".12" fill="#ece4d6"/></pattern>
         <pattern id="pav" width="2" height="1" patternUnits="userSpaceOnUse"><rect width="2" height="1" fill="#dcd6cc"/><path d="M0 .98H2M1 0V1" stroke="#cbc3b6" stroke-width=".05"/></pattern>
       </defs>
       <g class="site">${site()}</g>
@@ -953,14 +960,26 @@ window.HW = (() => {
     const stp = M.col('#e6dccb', .55); box(14.75, 17, 18.25, 20, 0, .5, stp); box(14.75, 18, 18.25, 20, .5, 1, stp); box(14.75, 19, 18.25, 20, 1, 1.5, stp);
     // compound walls, gate and pillars
     for (const q of [[-.4, 0, 0, 74.4], [31, 0, 31.4, 74.4], [0, 74, 31, 74.4]]) { box(...q, 0, 5, M.cw); box(q[0] - .05, q[1], q[2] + .05, q[3], 5, 5.2, M.cap); }
-    // planters with plants (instanced)
-    const beds = [[0, 20, 2, 74], [2, 71, 29, 74], [29, 2.5, 31, 74]];
-    const leaf = [], spike = [], flower = [];
-    for (const q of beds) {
+    // the 2' stone path round the house (the carport paving already covers its start under the roof)
+    for (const q of D.byId.garden.r) box(q[0], Math.max(q[1], 20), q[2], q[3], 0, .15, M.slab, root, false);
+    box(29.05, 15.5, 30.95, 20, .15, .17, M.slab, root, false);
+    // raised planters with plants (instanced): by the front pillar, and a low one along the back wall
+    const leaf = [], spike = [], flower = [], vine = [], bloom = [];
+    D.BEDS.forEach((q, k) => {
       box(q[0] + .05, q[1] + .05, q[2] - .05, q[3] - .05, 0, 1.1, M.soil); box(q[0], q[1], q[2], q[3], 0, .9, M.cap);
-      const len = Math.max(q[2] - q[0], q[3] - q[1]);
-      leaf.push(...plantBed(q, Math.round(len * 2.2), 1.6, 3.6)); spike.push(...plantBed(q, Math.round(len * .7), 2.6, 5)); flower.push(...plantBed(q, Math.round(len * 1.1), 2.2, 3.6));
+      const len = Math.max(q[2] - q[0], q[3] - q[1]), lo = k === 1;
+      leaf.push(...plantBed(q, Math.round(len * (lo ? 1.6 : 2.2)), lo ? 1.3 : 1.6, lo ? 2.6 : 3.6)); flower.push(...plantBed(q, Math.round(len * 1.1), lo ? 1.8 : 2.2, lo ? 2.8 : 3.6));
+      if (!lo) spike.push(...plantBed(q, Math.round(len * .7), 2.6, 5));
+    });
+    // creepers on the inner faces of the side compound walls, with a few pink flowers
+    for (const [x, s, y0, y1] of [[0, 1, 20.4, 73], [31, -1, 16, 73]]) for (let y = y0; y < y1; y += .3) {
+      for (let k = 0; k < 3; k++) vine.push([x + s * (.04 + rnd() * .06), y + rnd() * .3, .3 + Math.sqrt(rnd()) * 4.6]);
+      if (rnd() < .22) bloom.push([x + s * (.15 + rnd() * .04), y + rnd() * .3, 1.6 + rnd() * 3.2]);
     }
+    // small wall lights along the path, lit in the evening
+    const wl = M.glow('#ffcf8a');
+    for (const y of [26, 38, 50, 62]) { box(.02, y - .3, .14, y + .3, 3.1, 3.35, wl, root, false); box(30.86, y - .3, 30.98, y + .3, 3.1, 3.35, wl, root, false); }
+    for (const x of [9, 22]) box(x - .3, 73.86, x + .3, 73.98, 3.1, 3.35, wl, root, false);
     spike.push([30, 3.4, 6.6], [30.3, 4.8, 5.4], [29.7, 6.3, 6.2], [30.2, 7.9, 5]); leaf.push([30, 3.6, 4.6], [29.8, 5.6, 4.2]);
     const inst = (geo, mat, list, f) => {
       const im = new T.InstancedMesh(geo, mat, list.length), m4 = new T.Matrix4(), c = new T.Color();
@@ -972,6 +991,9 @@ window.HW = (() => {
     inst(new T.ConeGeometry(.35, 1, 6), M.col('#ffffff', .8), spike, (m, p) => { e.set((rnd() - .5) * .4, rnd() * 6, (rnd() - .5) * .4); m.compose(V(p[0], p[1], 1 + p[2] / 2), q.setFromEuler(e), s.set(1, p[2], 1)); });
     const fl = inst(new T.SphereGeometry(.13, 6, 5), M.col('#ffffff', .7), flower, (m, p) => m.compose(V(p[0], p[1], p[2]), q.identity(), s.set(1, 1, 1)));
     const c = new T.Color(); flower.forEach((p, i) => fl.setColorAt(i, c.set(rnd() < .6 ? '#f6f2e6' : '#f0b24a')));
+    inst(new T.IcosahedronGeometry(.5, 1), M.col('#ffffff', .85), vine, (m, p) => { e.set(rnd() * 6, 0, 0); const r = .26 + rnd() * .26; m.compose(V(p[0], p[1], p[2]), q.setFromEuler(e), s.set(.16, r, r * (.7 + rnd() * .5))); });
+    const bl = inst(new T.SphereGeometry(.08, 6, 5), M.col('#ffffff', .7), bloom, (m, p) => m.compose(V(p[0], p[1], p[2]), q.identity(), s.set(1, 1, 1)));
+    bloom.forEach((p, i) => bl.setColorAt(i, c.set(rnd() < .7 ? '#d9488a' : '#f4f1e6')));
     // street trees
     for (const [x, y, h, lx, ly] of [[-17, -17, 26, 1.4, .4], [48, -17, 28, -.8, .4], [-10, 36, 34, 1.4, 1], [41, 30, 31, -1.2, .6], [39, 64, 26, .8, -1], [-8, 70, 29, 1, 1], [-6, 6, 22, .9, -.5]]) palm(x, y, h, lx, ly);
   }
@@ -1245,7 +1267,7 @@ window.HW = (() => {
     lbl.querySelectorAll('.lb3').forEach(b => {
       const rm = D.byId[b.dataset.r], q = rm.sz || rm.r[0], [lx, ly] = rm.lp || [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2];
       const z = rm.lv === 'o' ? (rm.id === 'garden' ? 5 : rm.id === 'stair' ? 8 : 3.2) : rm.lv === 'r' ? CZ + 1 : FZ + 4.2;
-      const p = rm.id === 'garden' ? V(30, 10, 4.5) : rm.id === 'terrace' ? V(22, 50, CZ + 1) : V(lx, ly, rm.lv ? z : FZ + 1);
+      const p = rm.id === 'garden' ? V(30, 27, 4.5) : rm.id === 'terrace' ? V(22, 50, CZ + 1) : V(lx, ly, rm.lv ? z : FZ + 1);
       labels.push({el: b, p, in: !rm.lv, roof: rm.lv === 'r', pri: rm.lv ? 0 : D.area(rm)});
       if (rm.lv === 'r') b.classList.add('roof');
     });
@@ -1298,9 +1320,9 @@ window.HN = (() => {
     // carport deck: kerb and glass railing, railing round the stair opening, house-roof parapets
     for (const q of [[0, .25, 31, .6], [0, .25, .45, HO[1]], [30.55, .25, 31, 20], [29, 19.6, 31, 20.1], [0, 10.5, .8, 10.8], [4.2, 10.5, 10.15, 10.8], [9.9, 10.5, 10.15, 20], [2, 19.9, 10.15, 20.25],
       [2, 70.25, 29, 71], [2, 20, 2.75, 70.25], [28.25, 20, 29, 70.25]]) add(...q, CZ, CZ + 8);
-    // pillars, wooden fins, compound walls, planters
+    // pillars, wooden fins, compound walls, raised planters (the side path itself is open)
     for (const q of [[0, .5, 2, 2.5], [29, .5, 31, 2.5], [13.5, 19.3, 14.35, 20], [27.1, 19.3, 29, 20]]) add(...q, -1, 10);
-    for (const q of [[-.6, 0, 0, 74.6], [31, 0, 31.6, 74.6], [0, 74, 31, 74.6], [0, 20, 2, 74], [2, 71, 29, 74], [29, 2.5, 31, 74]]) add(...q, -1, 6);
+    for (const q of [[-.6, 0, 0, 74.6], [31, 0, 31.6, 74.6], [0, 74, 31, 74.6], ...D.BEDS]) add(...q, -1, 6);
   }
   const hits = (x, y, h) => {
     const z0 = h + .6, z1 = h + 5.6;
@@ -1386,7 +1408,8 @@ window.HN = (() => {
   const TOUR = [
     {p: [16.5, -12], look: [15.5, 22, 9], say: ['Welcome home', 'Your east-facing home on a 31′ × 74′ plot. A wood-ceiling carport covers the whole front and an open stair climbs to the roof. We walk in along the stone path between the cars.']},
     {p: [16.5, -3], look: [9.5, 9, 2.5], room: 'parking'}, {p: [7, -2.8], look: [2.3, 6.5, 1.4], room: 'bikes'},
-    {p: [16.5, -2]}, {p: [16.5, 19]}, {p: [16.5, 22.5]}, {p: [16.3, 31.5], look: [24.5, 22.5, 3.6], room: 'living', spin: 1},
+    {p: [16.5, -2]}, {p: [17.3, 15]}, {p: [18.6, 16.7]}, {p: [27.8, 16.8]}, {p: [30, 18.4], look: [30, 46, 3.6], room: 'garden'},
+    {p: [27.8, 16.8]}, {p: [18.6, 16.7]}, {p: [16.5, 18.2]}, {p: [16.5, 19]}, {p: [16.5, 22.5]}, {p: [16.3, 31.5], look: [24.5, 22.5, 3.6], room: 'living', spin: 1},
     {p: [15.6, 36.5]}, {p: [16, 39.2], look: [24, 42.5, 3.2], room: 'dining', spin: 1},
     {p: [15.4, 33]}, {p: [15.2, 28.5]}, {p: [11.5, 28.5]}, {p: [8.5, 27], look: [6.5, 21, 3.6], room: 'kitchen', spin: 1},
     {p: [5.25, 30]}, {p: [5.25, 35], look: [5, 40.5, 2.5], room: 'utility', spin: 1},
