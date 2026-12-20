@@ -111,7 +111,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
     <a href="#tour" data-m="tour">Guided tour</a>
     <a href="#plan" data-m="plan">Plan &amp; sizes</a>
   </nav>
-  <div class="prog" title="Rooms you have visited"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle id="pring" cx="18" cy="18" r="15"/></svg><span><b id="pv">0</b> of 18 places explored</span></div>
+  <div class="prog" title="Rooms you have visited"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle id="pring" cx="18" cy="18" r="15"/></svg><span><b id="pv">0</b> of 20 places explored</span></div>
 </header>
 <main class="app">
   <section class="stage" id="stage">
@@ -207,9 +207,9 @@ window.HD = (() => {
     {id: 'cbath', n: 'Common bathroom', c: '#dfe5e2', r: [[2.75, 41.25, 10.25, 47.75]], typ: [30, 50], lp: [6.5, 45.4, 6.4], lpw: [7.4, 45.3, 4.6],
      sp: [9.3, 45.9, 4, 44], d: 'For guests and family, off the hall: a glass-screened shower, WC and vanity basin, with a ventilator high on the south wall.',
      f: ['WC + basin + shower', 'Glass shower screen', 'Door from the hall']},
-    {id: 'lobby', n: 'Bedroom lobby', c: '#f4ece0', r: [[10.75, 47.75, 20.25, 54.75]], typ: [30, 70], lp: [15.5, 51.3, 8], lpw: [15.5, 51.3, 5.8],
-     sp: [15.5, 48.8, 15.5, 62], d: 'The space between the two attached bathrooms that leads to both bedroom doors, out of sight of the living room.',
-     f: ['Doors to both bedrooms', '9′6″ wide', 'Quiet side of the house']},
+    {id: 'lobby', n: 'Bedroom lobby', c: '#f4ece0', r: [[10.75, 47.75, 20.25, 51.75], [10.75, 51.75, 15.25, 54.75]], dim: '9′6″ × 7′, L-shaped', typ: [30, 70], lp: [15.1, 49.9, 7.5], lpw: [13, 50.4, 5.6],
+     sp: [13.2, 48.7, 20.5, 50.2], d: 'The quiet space beside the master bathroom. The master bedroom door is on one side and the new 3′ door into bedroom 2’s entry on the other, both out of sight of the living room.',
+     f: ['Master bedroom door', 'New door to bedroom 2', 'Quiet side of the house']},
     {id: 'bed1', n: 'Master bedroom', c: '#ebe2d6', r: [[2.75, 55.25, 15.25, 70.25]], typ: [140, 200], lp: [8.6, 59.2], lpw: [8.6, 59.6, 7.4],
      vz: 'South-west: Vastu’s place for the master bedroom',
      sp: [12, 58, 8.5, 67], d: 'In the south-west corner: a king bed (6′ × 6′6″) against the west wall, a 6′ wardrobe, a study desk and windows on two sides, with its own bathroom.',
@@ -217,13 +217,19 @@ window.HD = (() => {
     {id: 'bath1', n: 'Master bathroom', c: '#dfe5e2', r: [[2.75, 48.25, 10.25, 54.75]], typ: [35, 50], lp: [6.5, 52.4, 6.4], lpw: [7.6, 52.4, 4.6],
      sp: [8.6, 53.4, 3.5, 50.5], d: 'Attached to the master bedroom: a glass-screened shower, WC and a vanity basin with a mirror.',
      f: ['Shower + WC + vanity', 'Glass shower screen', 'Ventilator on the south wall']},
-    {id: 'bed2', n: 'Bedroom 2', c: '#ebe2d6', r: [[15.75, 55.25, 28.25, 70.25]], typ: [120, 180], lp: [22.4, 59.2], lpw: [22, 59.6, 7.4],
+    {id: 'bed2', n: 'Bedroom 2', c: '#ebe2d6', r: [[15.75, 52.25, 28.25, 63.25]], typ: [120, 180], lp: [23, 54.6, 6.4], lpw: [23.3, 54.9, 4.4],
      vz: 'North-west: good for children or guests',
-     sp: [19, 58, 22.5, 67], d: 'The same size as the master bedroom, in the north-west corner. King bed, wardrobe, study desk and windows on two sides, with its own bathroom.',
-     f: ['King bed 6′ × 6′6″', 'Wardrobe 6′ × 2′', 'Study desk 4′ × 2′']},
-    {id: 'bath2', n: 'Bathroom 2', c: '#dfe5e2', r: [[20.75, 48.25, 28.25, 54.75]], typ: [35, 50], lp: [24.5, 52.4, 6.4], lpw: [23.4, 52.4, 4.6],
-     sp: [22.4, 53.4, 27, 50.5], d: 'Attached to bedroom 2: a glass-screened shower, WC and a vanity basin with a mirror.',
-     f: ['Shower + WC + vanity', 'Glass shower screen', 'Ventilator on the north wall']},
+     sp: [25.4, 53.1, 20.5, 62.5], d: 'An L-shaped bedroom, 12′6″ × 15′ at its widest. You come in through a small entry with a full-height wardrobe, the king bed rests against the bathroom wall, and a study desk sits by the lobby wall. A window looks north, and a dressing area at the back leads to the attached bathroom.',
+     f: ['King bed 6′ × 6′3″', 'Study desk 3′ × 1′6″', 'Dressing + attached bath']},
+    {id: 'entry2', n: 'Bedroom 2 entry', c: '#efe5d8', r: [[20.75, 48.25, 28.25, 52.25]], typ: [20, 40], lp: [24.3, 50.3, 2.9], lpw: [24.7, 50.3, 3.6],
+     sp: [21.9, 50.1, 27, 51.5], d: 'The new way into bedroom 2. A 3′ door from the bedroom lobby opens into this 7′6″ × 4′ entry, lined with a full-height wardrobe, so the bed is out of sight from the lobby.',
+     f: ['3′ door from the lobby', 'Wardrobe 6′6″ long', 'Opens into bedroom 2']},
+    {id: 'dress2', n: 'Dressing', c: '#efe5d8', r: [[15.75, 63.25, 20.25, 70.25]], sz: [15.75, 63.75, 20.25, 70.25], typ: [20, 40], lp: [18, 65.7, 4.2], lpw: [18, 65.9, 4.1],
+     sp: [16.6, 64.3, 20.6, 68.2], d: 'A 4′6″ × 6′6″ dressing area behind the bed, with a wardrobe across the back wall. The bathroom opens off it through a sliding door, so you can change between the two.',
+     f: ['Wardrobe 4′6″ wide', 'Sliding door to the bath', 'Open to the bedroom']},
+    {id: 'bath2', n: 'Bathroom 2', c: '#dfe5e2', r: [[20.75, 63.75, 28.25, 70.25]], typ: [35, 50], lp: [23.85, 65.7, 3.1], lpw: [23.85, 65.45, 3.3],
+     sp: [24.4, 64.65, 21.6, 69.5], d: 'Bathroom 2 now sits at the back of the house and opens from the dressing area through a 2′6″ sliding door. A vanity basin, a WC on the back wall and a glass-screened shower under a high window.',
+     f: ['Sliding door from the dressing', 'Shower + WC + vanity', 'Window on the back wall']},
     {id: 'garden', n: 'Planters', lv: 'o', c: '#a9bd8f', r: [[0, 20, 2, 74], [2, 71, 29, 74], [29, 2.5, 31, 74]], dim: '2′ sides, 3′ back',
      sp: [30, -5, 30, 22], d: 'A green border of plants along both sides and the back of the house, 2′ wide on the sides and 3′ at the back, with tall tropical plants by the front pillar.',
      f: ['Shades the side walls', 'Privacy from neighbours', 'Drip-watered']},
@@ -233,12 +239,12 @@ window.HD = (() => {
   ];
 
   // Walls: r = rectangle. o = openings [from, to, kind, sill, head, hinge (0 at from, 1 at to), swing (+1/-1 across the wall)].
-  // Kinds: W window, V ventilator, D door, M main door, P pooja double door, O open doorway.
+  // Kinds: W window, V ventilator, D door, M main door, P pooja double door, O open doorway, S sliding pocket door (hinge = pocket end).
   const WALLS = [
     {r: [2, 20, 29, 20.75], ext: 'y0', o: [[15, 18, 'M', 0, 8, 0, 1], [19.5, 26.5, 'W', 1, 8]]},
     {r: [2, 20.75, 2.75, 70.25], ext: 'x0', o: [[23, 26.5, 'W', 3.5, 7], [35, 37.5, 'V', 4.5, 7], [43.5, 45.5, 'V', 5.5, 7], [50.5, 52.5, 'V', 5.5, 7], [62.5, 66, 'W', 3, 7]]},
-    {r: [28.25, 20.75, 29, 70.25], ext: 'x1', o: [[23, 27, 'W', 3, 7], [30, 34, 'W', 3, 7], [39.5, 44.5, 'W', 3, 7], [50.5, 52.5, 'V', 5.5, 7], [62.5, 66, 'W', 3, 7]]},
-    {r: [2, 70.25, 29, 71], ext: 'y1', o: [[3.5, 5.5, 'W', 3, 7], [12, 14, 'W', 3, 7], [17, 19, 'W', 3, 7], [25.5, 27.5, 'W', 3, 7]]},
+    {r: [28.25, 20.75, 29, 70.25], ext: 'x1', o: [[23, 27, 'W', 3, 7], [30, 34, 'W', 3, 7], [39.5, 44.5, 'W', 3, 7], [56, 60.5, 'W', 3, 7]]},
+    {r: [2, 70.25, 29, 71], ext: 'y1', o: [[3.5, 5.5, 'W', 3, 7], [12, 14, 'W', 3, 7], [25.75, 27.75, 'W', 4.5, 7]]},
     {r: [12.75, 20.75, 13.25, 32.75], glass: 1, o: [[27, 30, 'O', 0, 7.5]]},
     {r: [2.75, 32.75, 13.25, 33.25], o: [[4, 6.5, 'D', 0, 7, 0, 1]]},
     {r: [7.25, 33.25, 7.75, 40.75]},
@@ -246,11 +252,15 @@ window.HD = (() => {
     {r: [2.75, 40.75, 13.25, 41.25]},
     {r: [10.25, 41.25, 10.75, 54.75], o: [[44.5, 47, 'D', 0, 7, 1, -1]]},
     {r: [2.75, 47.75, 10.25, 48.25]},
-    {r: [2.75, 54.75, 28.25, 55.25], o: [[7.5, 10, 'D', 0, 7, 1, -1], [11.25, 14.25, 'D', 0, 7, 1, 1], [16.75, 19.75, 'D', 0, 7, 0, 1], [21, 23.5, 'D', 0, 7, 0, -1]]},
-    {r: [15.25, 55.25, 15.75, 70.25]},
+    {r: [2.75, 54.75, 15.25, 55.25], o: [[7.5, 10, 'D', 0, 7, 1, -1], [11.25, 14.25, 'D', 0, 7, 1, 1]]},
+    {r: [15.25, 51.75, 15.75, 70.25]},
     {r: [17.75, 35.75, 28.25, 36.25]},
     {r: [20.25, 47.75, 28.25, 48.25]},
-    {r: [20.25, 48.25, 20.75, 54.75]},
+    // bedroom 2: lobby wall, the new entry door, the bathroom wall behind the bed, and the dressing/bath wall with a sliding door
+    {r: [15.75, 51.75, 20.25, 52.25]},
+    {r: [20.25, 48.25, 20.75, 52.25], o: [[48.55, 51.55, 'D', 0, 7, 0, 1]]},
+    {r: [19.5, 63.25, 28.25, 63.75]},
+    {r: [20.25, 63.75, 20.75, 70.25], o: [[64.1, 66.6, 'S', 0, 7, 1, 1]]},
   ];
 
   // Furniture: t type, r footprint, n name shown with its size.
@@ -266,7 +276,7 @@ window.HD = (() => {
     {t: 'console', r: [21, 46.5, 28, 47.75], basin: 1, n: 'Crockery unit + wash basin'},
     {t: 'screen', r: [17.5, 42.5, 17.75, 47.75], n: 'Wooden screen'},
     {t: 'plant', r: [27.2, 36.5, 28.1, 37.4], n: 'Plant'},
-    {t: 'plant', r: [19, 48.4, 20, 49.4], n: 'Plant'},
+    {t: 'plant', r: [14.3, 53.75, 15.15, 54.6], n: 'Plant'},
     {t: 'counter', r: [2.75, 20.75, 12.75, 22.75], n: 'Front counter'},
     {t: 'counter', r: [2.75, 22.75, 4.75, 26.5], n: 'Side counter'},
     {t: 'hob', r: [5.4, 21.15, 7.7, 22.5], n: 'Hob, 4 burners'},
@@ -286,9 +296,9 @@ window.HD = (() => {
     {t: 'shower', r: [2.75, 48.25, 5, 54.75], g: [5, 48.25, 5.08, 51.5], hd: [2.9, 51.5], n: 'Shower area'},
     {t: 'wc', r: [5.6, 48.25, 6.9, 50.6], n: 'WC'},
     {t: 'basin', r: [7.9, 48.25, 10.25, 49.8], n: 'Vanity basin'},
-    {t: 'shower', r: [26, 48.25, 28.25, 54.75], g: [25.92, 48.25, 26, 51.5], hd: [28.1, 51.5], n: 'Shower area'},
-    {t: 'wc', r: [24.1, 48.25, 25.4, 50.6], n: 'WC'},
-    {t: 'basin', r: [20.75, 48.25, 23.1, 49.8], n: 'Vanity basin'},
+    {t: 'shower', r: [25.5, 63.75, 28.25, 70.25], g: [25.42, 66.5, 25.5, 70.25], hd: [28.1, 68.4], n: 'Shower area'},
+    {t: 'wc', r: [23.3, 67.9, 24.6, 70.25], o: 'y1', n: 'WC'},
+    {t: 'basin', r: [20.75, 67.7, 22.3, 69.95], o: 'x0', n: 'Vanity basin'},
     {t: 'rug', r: [4.5, 60.5, 13, 66.5], c: '#cfc5b4', n: 'Rug'},
     {t: 'bed', r: [5.75, 63.75, 11.75, 70.25], c: '#6f7f4f', n: 'King bed'},
     {t: 'side', r: [4.1, 68.7, 5.5, 70.1], n: 'Bedside table'},
@@ -296,13 +306,13 @@ window.HD = (() => {
     {t: 'ward', r: [2.75, 56, 4.75, 62], o: 'x1', n: 'Wardrobe'},
     {t: 'desk', r: [13.25, 59.5, 15.25, 63.5], o: 'x0', n: 'Study desk'},
     {t: 'chair', r: [12.1, 60.8, 13.1, 62.2], b: 'x0', n: 'Chair'},
-    {t: 'rug', r: [18, 60.5, 26.5, 66.5], c: '#cfc5b4', n: 'Rug'},
-    {t: 'bed', r: [19.25, 63.75, 25.25, 70.25], c: '#c8743f', n: 'King bed'},
-    {t: 'side', r: [17.6, 68.7, 19, 70.1], n: 'Bedside table'},
-    {t: 'side', r: [25.5, 68.7, 26.9, 70.1], n: 'Bedside table'},
-    {t: 'ward', r: [26.25, 56, 28.25, 62], o: 'x0', n: 'Wardrobe'},
-    {t: 'desk', r: [15.75, 59.5, 17.75, 63.5], o: 'x1', n: 'Study desk'},
-    {t: 'chair', r: [17.9, 60.8, 18.9, 62.2], b: 'x1', n: 'Chair'},
+    {t: 'rug', r: [18.75, 55.75, 27.6, 62.75], c: '#cfc5b4', n: 'Rug'},
+    {t: 'bed', r: [20.25, 57, 26.25, 63.25], c: '#c8743f', n: 'King bed'},
+    {t: 'side', r: [26.5, 61.7, 27.9, 63.1], n: 'Bedside table'},
+    {t: 'ward', r: [26.25, 48.25, 28.25, 54.75], o: 'x0', nd: 3, n: 'Wardrobe'},
+    {t: 'ward', r: [15.75, 68.25, 20.25, 70.25], o: 'y0', nd: 3, n: 'Wardrobe'},
+    {t: 'desk', r: [15.75, 52.5, 17.25, 55.5], o: 'x1', n: 'Study desk'},
+    {t: 'chair', r: [17.45, 53.3, 18.45, 54.7], b: 'x1', n: 'Chair'},
     {t: 'car', r: [6.25, .75, 12.25, 15.75], c: '#f1efe9', suv: 1, o: 'in', n: 'SUV'},
     {t: 'car', r: [20.75, .75, 26.75, 15.75], c: '#3b3e44', o: 'in', n: 'Sedan car'},
     {t: 'scooter', r: [.6, 3.5, 2.4, 9.5], c: '#7a2220', o: 'in', n: 'Scooter'},
@@ -369,7 +379,12 @@ window.HP = (() => {
       case 'bed': g = R(x0, y0, x1, y1, fill) + R(x0 + .15, y0 + .15, x1 - .15, y1 - 2, `fill="${f.c}" fill-opacity=".75" stroke="none"`) +
         R(x0 + .5, y1 - 1.6, cx - .2, y1 - .5, fill) + R(cx + .2, y1 - 1.6, x1 - .5, y1 - .5, fill); break;
       case 'side': g = R(x0, y0, x1, y1, fill) + C(cx, cy, .35, `fill="none" ${s}`); break;
-      case 'ward': g = R(x0, y0, x1, y1, fill) + (f.o === 'x1' ? L(x1 - .25, y0, x1 - .25, y1, s) : L(x0 + .25, y0, x0 + .25, y1, s)) + L(x0, cy, x1, cy, s); break;
+      case 'ward': {
+        const o = f.o || 'x0', alongY = o[0] === 'x', len = alongY ? d : w, nd = f.nd || Math.max(2, Math.round(len / 2));
+        g = R(x0, y0, x1, y1, fill) + {x0: L(x0 + .25, y0, x0 + .25, y1, s), x1: L(x1 - .25, y0, x1 - .25, y1, s), y0: L(x0, y0 + .25, x1, y0 + .25, s), y1: L(x0, y1 - .25, x1, y1 - .25, s)}[o];
+        for (let k = 1; k < nd; k++) { const m = (alongY ? y0 : x0) + k * len / nd; g += alongY ? L(x0, m, x1, m, s) : L(m, y0, m, y1, s); }
+        break;
+      }
       case 'desk': case 'cabinet': case 'counter': g = R(x0, y0, x1, y1, f.t === 'counter' ? `fill="#efeae2" ${s}` : f.t === 'cabinet' ? `fill="none" ${s} stroke-dasharray=".4 .3"` : fill); break;
       case 'chair': g = R(x0 + .1, y0 + .1, x1 - .1, y1 - .1, `${fill} rx=".25"`); break;
       case 'sofa': {
@@ -395,8 +410,8 @@ window.HP = (() => {
       case 'shelf': g = R(x0, y0, x1, y1, fill) + L(cx, y0, cx, y1, s); break;
       case 'mandir': g = R(x0, y0, x1, y1, `fill="#c99a45" ${s}`) + C(cx, y0 + .55, .25, `fill="#fff3c4" stroke="none"`); break;
       case 'shower': g = R(...f.g, `fill="#9fc3d3" stroke="#6f97a8" stroke-width=".05"`) + C(f.hd[0], f.hd[1], .25, `fill="none" ${s}`) + C(cx, cy, .15, `fill="${LINE}"`); break;
-      case 'wc': g = R(x0, y0, x1, y0 + .6, fill) + E(cx, y0 + 1.45, w / 2 - .05, .85, fill); break;
-      case 'basin': g = R(x0, y0, x1, y1, `fill="#efeae2" ${s}`) + E(cx, cy, .6, .4, `fill="#fff" ${s}`); break;
+      case 'wc': g = f.o === 'y1' ? R(x0, y1 - .6, x1, y1, fill) + E(cx, y1 - 1.45, w / 2 - .05, .85, fill) : R(x0, y0, x1, y0 + .6, fill) + E(cx, y0 + 1.45, w / 2 - .05, .85, fill); break;
+      case 'basin': g = R(x0, y0, x1, y1, `fill="#efeae2" ${s}`) + (f.o === 'x0' ? E(cx + .08, cy, .42, .62, `fill="#fff" ${s}`) : E(cx, cy, .6, .4, `fill="#fff" ${s}`)); break;
       case 'car': g = R(x0, y0, x1, y1, `fill="${f.c === '#f1efe9' ? '#f6f4ef' : '#8d9096'}" ${s} rx="1.1"`) +
         R(x0 + .55, y0 + 4.2, x1 - .55, y0 + 5.6, `fill="#4a5260" fill-opacity=".55" stroke="none"`) + R(x0 + .7, y0 + 10.6, x1 - .7, y0 + 11.6, `fill="#4a5260" fill-opacity=".55" stroke="none"`); break;
       case 'scooter': g = R(x0 + .45, y0, x1 - .45, y1, `fill="${f.c}" fill-opacity=".4" stroke="none" rx=".4"`) + L(x0, y0 + .9, x1, y0 + .9, `stroke="${WALL}" stroke-width=".15"`); break;
@@ -430,6 +445,15 @@ window.HP = (() => {
           let da = a1r - a0r; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
           o += L(hx, hy, lx, ly, `stroke="${WALL}" stroke-width="${k === 'M' ? .22 : .12}"`);
           o += `<polyline points="${pts(arc(hx, hy, wd, a0r, a0r + da))}" fill="none" stroke="${LINE}" stroke-width=".06" stroke-dasharray=".25 .18"/>`;
+        }
+        if (k === 'S') {
+          // sliding pocket door: panel parked inside the wall, dashed track across the opening, arrow towards the pocket
+          const m = hz ? (y0 + y1) / 2 : (x0 + x1) / 2, wd = e - s, pk0 = hg ? e : s - wd, pk1 = hg ? e + wd : s;
+          const at = (a, b2, c, d2, st) => hz ? L(a, b2, c, d2, st) : L(b2, a, d2, c, st);
+          o += at(pk0 + .05, m, pk1 - .15, m, `stroke="#8a5a2b" stroke-width=".16"`);
+          o += at(s, m, e, m, `stroke="${LINE}" stroke-width=".07" stroke-dasharray=".25 .18"`);
+          const a0 = hg ? s + .45 : e - .45, a1 = hg ? e - .1 : s + .1;
+          o += at(a0, m, a1, m, `stroke="#b0532c" stroke-width=".09" marker-end="url(#ar)"`);
         }
         if (k === 'P') {
           const half = (e - s) / 2, sg = sw > 0 ? 1 : -1, face = sg > 0 ? x1 : x0, a0 = sg > 0 ? 0 : Math.PI;
@@ -501,7 +525,8 @@ window.HP = (() => {
       const b = D.box(rm), w = b[2] - b[0], d = b[3] - b[1];
       const [lx, ly, lw] = (wide && rm.lpw) || rm.lp || [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
       const sw = (lw || (wide ? d : w)) - .3, words = rm.n.split(' ');
-      const lines = words.length > 1 && !(words.length === 2 && words[1].length <= 2) && sw / (rm.n.length * .62 + .2) < 1.05 ? [words[0], words.slice(1).join(' ')] : [rm.n];
+      const cut = words.length > 2 && words[1].length <= 2 ? 2 : 1;   // keep "Bedroom 2" together
+      const lines = words.length > cut && !(words.length === 2 && words[1].length <= 2) && sw / (rm.n.length * .62 + .2) < 1.05 ? [words.slice(0, cut).join(' '), words.slice(cut).join(' ')] : [rm.n];
       const longest = Math.max(...lines.map(l => l.length));
       const fs = Math.max(.8, Math.min(1.55, sw / (longest * .62 + .2)));
       const ds = Math.max(.75, Math.min(1.2, sw / (D.dims(rm).length * .56)));
@@ -748,6 +773,20 @@ window.HW = (() => {
     if (k === 'O') return;
     const fm = k === 'M' ? M.teak : M.walnut;
     B(s - .12, s + .025, t0 - .03, t1 + .03, FZ, FZ + head, fm); B(e - .025, e + .12, t0 - .03, t1 + .03, FZ, FZ + head, fm); B(s - .12, e + .12, t0 - .03, t1 + .03, FZ + head - .02, FZ + head + .12, fm);
+    if (k === 'S') {
+      // pocket door: the panel slides inside the wall towards the pocket end (hinge value 1 = beyond 'to')
+      const wd = e - s, hh = head - .05, th = .12, toE = hg ? 1 : -1, mid = (s + e) / 2, lead = toE > 0 ? s : e;
+      const at = (a, t, z) => hz ? V(a, t, z) : V(t, a, z);
+      const p0 = at(mid, tm, FZ + hh / 2), p1 = at(mid + toE * (wd - .3), tm, FZ + hh / 2);
+      const piv = new T.Group(); piv.position.copy(p0); root.add(piv);
+      const leaf = new T.Mesh(hz ? geoBox(wd, hh, th) : geoBox(th, hh, wd), M.oak); leaf.castShadow = true; piv.add(leaf);
+      for (const sd of [-1, 1]) {
+        const hnd = new T.Mesh(hz ? geoBox(.1, .7, .03) : geoBox(.03, .7, .1), M.brass);
+        hnd.position.copy(at(lead + toE * .25, tm + sd * (th / 2 + .015), FZ + 3.4)).sub(p0); piv.add(hnd);
+      }
+      doors.push({piv, k, cur: 0, want: 0, x: hz ? mid : tm, y: hz ? tm : mid, z: FZ, p0, p1});
+      return;
+    }
     const face = sw > 0 ? t1 - .1 : t0 + .1;
     const leaves = k === 'P' ? [[s, 0, (e - s) / 2], [e, 1, (e - s) / 2]] : [[hg ? e : s, hg, e - s]];
     for (const [hp, h, wd] of leaves) {
@@ -790,9 +829,9 @@ window.HW = (() => {
     // accents inside: TV wall panel, kitchen splash, headboard panels
     box(18.2, 35.55, 27.8, 35.75, FZ, FZ + 9.2, M.walnut);
     box(2.75, 20.75, 12.75, 20.8, FZ + 2.9, FZ + 5, M.splash);
-    box(4.9, 70.05, 12.6, 70.25, FZ, FZ + 8.5, M.wood); box(18.4, 70.05, 26.1, 70.25, FZ, FZ + 8.5, M.wood);
+    box(4.9, 70.05, 12.6, 70.25, FZ, FZ + 8.5, M.wood); box(19.6, 63.05, 26.9, 63.25, FZ, FZ + 8.5, M.wood);
     // fill-lights for evening and for walking inside, and three under the carport
-    for (const [x, y, z] of [[22, 28, 9.6], [23, 42, 9.6], [7.8, 27, 9.6], [9, 63, 9.6], [22, 63, 9.6], [15.5, 44, 9.6], [10.25, 36.5, 8], [6.5, 51.5, 9.4], [24.5, 51.5, 9.4], [6.5, 44.5, 9.4], [5, 37, 9], [8.5, 8, 9.2], [23.5, 8, 9.2], [16.5, 16, 9.2]]) {
+    for (const [x, y, z] of [[22, 28, 9.6], [23, 42, 9.6], [7.8, 27, 9.6], [9, 63, 9.6], [23, 57.5, 9.6], [15.5, 44, 9.6], [10.25, 36.5, 8], [6.5, 51.5, 9.4], [21.5, 66.5, 9.4], [6.5, 44.5, 9.4], [5, 37, 9], [8.5, 8, 9.2], [23.5, 8, 9.2], [16.5, 16, 9.2]]) {
       const l = new T.PointLight('#ffd9a8', 0, 20, 2); l.position.copy(V(x, y, z)); root.add(l); lamps.push(l);
     }
   }
@@ -943,9 +982,10 @@ window.HW = (() => {
         }
         case 'ward': {
           B(x0, y0, x1, y1, 0, 7.4, M.oak);
-          const fx = f.o === 'x1' ? x1 : x0, dx = f.o === 'x1' ? .03 : -.03;
-          for (const yy of [y0 + 2, y0 + 4]) B(Math.min(fx, fx + dx), yy - .02, Math.max(fx, fx + dx), yy + .02, .2, 7.2, M.metal);
-          for (const yy of [y0 + 1.8, y0 + 2.2, y0 + 3.8, y0 + 4.2]) B(Math.min(fx, fx + dx * 3), yy - .04, Math.max(fx, fx + dx * 3), yy + .04, 3.2, 4.4, M.brass);
+          const alongY = f.o === 'x0' || f.o === 'x1', a0 = alongY ? y0 : x0, len = alongY ? d : w, nd = f.nd || Math.max(2, Math.round(len / 2));
+          const fc = {x0, x1, y0, y1}[f.o], out = f.o === 'x1' || f.o === 'y1' ? 1 : -1;
+          const strip = (m, hw, k, z0, z1, mat) => { const p0 = Math.min(fc, fc + out * .03 * k), p1 = Math.max(fc, fc + out * .03 * k); alongY ? B(p0, m - hw, p1, m + hw, z0, z1, mat) : B(m - hw, p0, m + hw, p1, z0, z1, mat); };
+          for (let k = 1; k < nd; k++) { const m = a0 + k * len / nd; strip(m, .02, 1, .2, 7.2, M.metal); strip(m - .2, .04, 3, 3.2, 4.4, M.brass); strip(m + .2, .04, 3, 3.2, 4.4, M.brass); }
           break;
         }
         case 'desk': {
@@ -1028,8 +1068,14 @@ window.HW = (() => {
           break;
         }
         case 'shower': { const [a, c, e, h] = f.g; B(a, c, e, h, 0, 6.6, M.glass, false); B(a - .03, c, e + .03, h, 6.6, 6.7, M.metal); const [hx, hy] = f.hd; cyl(hx, hy, b + 6.4, b + 6.5, .35, M.steel, g, 20); B(cx - .25, cy - .25, cx + .25, cy + .25, .01, .02, M.metal); break; }
-        case 'wc': { B(x0 + .1, y0, x1 - .1, y0 + .6, 0, 2.7, M.white); const bowl = new T.Mesh(new T.CylinderGeometry(.62, .45, 1.35, 24), M.white); bowl.scale.set(1, 1, 1.35); bowl.position.copy(V(cx, y0 + 1.35, b + .68)); bowl.castShadow = true; g.add(bowl); break; }
-        case 'basin': { B(x0, y0, x1, y1, .9, 2.65, M.wood); B(x0, y0, x1, y1, 2.65, 2.8, M.white); cyl(cx, cy + .1, b + 2.8, b + 3.05, .5, M.white, g, 24); cyl(cx, y0 + .2, b + 2.8, b + 3.5, .05, M.steel, g, 8); B(x0 + .1, y0, x1 - .1, y0 + .06, 3.6, 6.1, M.mirror); break; }
+        case 'wc': {
+          B(x0 + .1, y0, x1 - .1, y0 + .6, 0, 2.7, M.white); const bowl = new T.Mesh(new T.CylinderGeometry(.62, .45, 1.35, 24), M.white); bowl.scale.set(1, 1, 1.35); bowl.position.copy(V(cx, y0 + 1.35, b + .68)); bowl.castShadow = true; g.add(bowl);
+          if (f.o === 'y1') { g.scale.z = -1; g.position.z = 2 * (37 - cy); }
+          break;
+        }
+        case 'basin': if (f.o === 'x0') { B(x0, y0, x1, y1, .9, 2.65, M.wood); B(x0, y0, x1, y1, 2.65, 2.8, M.white); cyl(cx + .1, cy, b + 2.8, b + 3.05, .5, M.white, g, 24); cyl(x0 + .2, cy, b + 2.8, b + 3.5, .05, M.steel, g, 8); B(x0, y0 + .1, x0 + .06, y1 - .1, 3.6, 6.1, M.mirror); break; }
+        // falls through to the usual basin against a y wall
+        case 'basinY': { B(x0, y0, x1, y1, .9, 2.65, M.wood); B(x0, y0, x1, y1, 2.65, 2.8, M.white); cyl(cx, cy + .1, b + 2.8, b + 3.05, .5, M.white, g, 24); cyl(cx, y0 + .2, b + 2.8, b + 3.5, .05, M.steel, g, 8); B(x0 + .1, y0, x1 - .1, y0 + .06, 3.6, 6.1, M.mirror); break; }
         case 'plant': { cyl(cx, cy, b, b + 1.5, w * .38, M.col('#3a3632', .6), g, 16, w * .45); ball(cx, cy, b + 2.3, w * .5, M.col('#5f8a48', .9), g); ball(cx + .15, cy - .1, b + 3, w * .35, M.col('#6f9a52', .9), g); break; }
         case 'tank': B(x0, y0, x1, y1, 0, 4.5, M.cw); cyl(cx, cy, b + 4.5, b + 9, 1.8, M.black, g, 28); cyl(cx, cy, b + 9, b + 9.4, .5, M.black, g); break;
         case 'car': car(f, g, b); if (f.o === 'in') { g.scale.z = -1; g.position.z = 2 * (37 - cy); } break;
@@ -1136,7 +1182,7 @@ window.HW = (() => {
       if (k >= 1) { if (mode === 'house') { ctl.target.copy(fly.l1); ctl.update(); } const d = fly.done; fly = null; d && d(); }
     } else if (mode === 'house') ctl.update();
     hooks.forEach(h => h(dt, now));
-    for (const d of doors) { d.cur += (d.want - d.cur) * Math.min(1, dt * 5); d.piv.rotation.y = d.sign * d.cur * (d.k === 'G' ? 1.45 : 1.4); }
+    for (const d of doors) { d.cur += (d.want - d.cur) * Math.min(1, dt * 5); if (d.p0) d.piv.position.lerpVectors(d.p0, d.p1, d.cur); else d.piv.rotation.y = d.sign * d.cur * (d.k === 'G' ? 1.45 : 1.4); }
     flames.forEach((f, i) => { if (f.isLight) f.intensity = .5 + Math.sin(now * 13 + i) * .12 + Math.sin(now * 7.3) * .08; else f.scale.y = 1 + Math.sin(now * 15 + i * 2) * .15; });
     if (selG.children.length) M.sel.opacity = .22 + Math.sin(now * 3) * .1;
     if (paused) return;
@@ -1219,7 +1265,7 @@ window.HN = (() => {
     const add = (x0, y0, x1, y1, z0, z1) => boxes.push({x0, y0, x1, y1, z0, z1});
     for (const w of D.WALLS) {
       const [x0, y0, x1, y1] = w.r, hz = x1 - x0 >= y1 - y0, a0 = hz ? x0 : y0, a1 = hz ? x1 : y1, zb = w.ext ? -1 : FZ;
-      const pass = (w.o || []).filter(o => 'DMPO'.includes(o[2])).sort((p, q) => p[0] - q[0]);
+      const pass = (w.o || []).filter(o => 'DMPOS'.includes(o[2])).sort((p, q) => p[0] - q[0]);
       let cur = a0;
       const seg = (s, e) => { if (e > s) hz ? add(s, y0, e, y1, zb, CEIL) : add(x0, s, x1, e, zb, CEIL); };
       for (const o of pass) { seg(cur, o[0]); cur = o[1]; }
@@ -1331,12 +1377,14 @@ window.HN = (() => {
     {p: [5.25, 30]}, {p: [5.25, 35], look: [5, 40.5, 2.5], room: 'utility', spin: 1},
     {p: [5.25, 30]}, {p: [9, 28.5]}, {p: [14.6, 28.5]}, {p: [15.2, 33]}, {p: [15.3, 36.5]}, {p: [11.8, 36.4]}, {p: [11.75, 34.2], look: [9.9, 40.2, 4.3], room: 'pooja', spin: 1},
     {p: [11.8, 36.4]}, {p: [14.5, 36.5]}, {p: [14.5, 45.75]}, {p: [12, 45.75]}, {p: [9, 45.75], look: [4, 44, 3.4], room: 'cbath', spin: 1},
-    {p: [12, 46.2]}, {p: [15.5, 49.2], look: [15.5, 62, 4.5], room: 'lobby'},
+    {p: [12, 46.2]}, {p: [13.6, 49.3], look: [20.5, 50.1, 4.6], room: 'lobby'},
     {p: [12.75, 53]}, {p: [12.75, 57]}, {p: [10.5, 58.6], look: [8.75, 67.5, 3], room: 'bed1', spin: 1},
     {p: [8.75, 57]}, {p: [8.75, 53.5], look: [3.5, 51, 3.4], room: 'bath1', spin: 1},
-    {p: [8.75, 57]}, {p: [12.75, 57]}, {p: [12.75, 53]}, {p: [18.25, 53]}, {p: [18.25, 57]}, {p: [20.5, 58.6], look: [22.25, 67.5, 3], room: 'bed2', spin: 1},
-    {p: [22.25, 57]}, {p: [22.25, 53.5], look: [27.2, 51, 3.4], room: 'bath2', spin: 1},
-    {p: [22.25, 57]}, {p: [18.25, 57]}, {p: [18.25, 53]}, {p: [15.5, 49.5]}, {p: [15.3, 40]}, {p: [15.4, 33]}, {p: [16.5, 24]}, {p: [16.5, 21]}, {p: [16.5, 17.75]},
+    {p: [8.75, 57]}, {p: [12.75, 57]}, {p: [12.75, 53]}, {p: [14.5, 50]}, {p: [19, 50.05]}, {p: [22.4, 50.1], look: [27.2, 51.5, 4.2], room: 'entry2'},
+    {p: [25.4, 53.1], look: [20.5, 62.5, 4.2], room: 'bed2', spin: 1},
+    {p: [19.8, 55.7]}, {p: [18.8, 56.6]}, {p: [18.8, 62]}, {p: [16.6, 64.3], look: [20.6, 68.2, 4.3], room: 'dress2'},
+    {p: [19.3, 65.35]}, {p: [22.3, 65.35]}, {p: [24.4, 64.65], look: [21.6, 69.5, 3.6], room: 'bath2', spin: 1},
+    {p: [22.3, 65.35]}, {p: [19.3, 65.35]}, {p: [18.1, 64.7]}, {p: [18.8, 62]}, {p: [18.8, 56.6]}, {p: [19.8, 55.7]}, {p: [22.5, 53]}, {p: [22.4, 50.1]}, {p: [19, 50.05]}, {p: [15.5, 49.5]}, {p: [15.3, 40]}, {p: [15.4, 33]}, {p: [16.5, 24]}, {p: [16.5, 21]}, {p: [16.5, 17.75]},
     {p: [14.2, 17.75], look: [4, 17.75, 8.5], room: 'stair'},
     {p: [4.6, 17.75]}, {p: [2.5, 17.9]}, {p: [2.5, 9.6]}, {p: [9, 6.5]}, {p: [16.5, 8], look: [15.5, 45, 13], room: 'terrace', spin: 1},
     {p: [16.5, 3.2], look: [15.5, -20, 9], end: 1, say: ['That’s the whole home', '2 bedrooms, 3 bathrooms, a pooja room, utility, a carport for two cars and a roof terrace. Pick any room to see its size, or walk around on your own.']},
@@ -1499,7 +1547,7 @@ window.HN = (() => {
     st.visited.add(id); try { localStorage.setItem('hw2-visited-v1', JSON.stringify([...st.visited])); } catch (e) {}
     ring(); list();
     if (quiet) return;
-    if (st.visited.size === TOTAL) { toast('You have seen every space!', 'All 18 places explored'); confetti(); }
+    if (st.visited.size === TOTAL) { toast('You have seen every space!', `All ${TOTAL} places explored`); confetti(); }
   }
   function confetti() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
