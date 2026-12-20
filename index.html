@@ -199,7 +199,7 @@ window.HD = (() => {
      f: ['L-sofa 9′ × 8′6″', 'Round coffee table 3′', 'Curtained window 7′ wide']},
     {id: 'dining', n: 'Dining', c: '#efe3d2', r: [[17.75, 36.25, 28.25, 47.75]], typ: [80, 150], lp: [23, 37.4], lpw: [26.9, 41.8, 9],
      vz: 'North: a good place to eat',
-     sp: [15.6, 38.5, 24, 42.5], d: 'A 6-seater table (6′ × 3′) behind the TV wall, open to the hall, with a crockery unit and wash basin on the back wall and a window on the north side.',
+     sp: [19.2, 37.7, 25.5, 45], d: 'A 6-seater table (6′ × 3′) behind the TV wall, open to the hall, with a crockery unit and wash basin on the back wall and a window on the north side.',
      f: ['6-seater table 6′ × 3′', 'Crockery unit + basin', 'North window']},
     {id: 'kitchen', n: 'Kitchen', c: '#e6ebea', r: [[2.75, 20.75, 12.75, 32.75]], typ: [70, 120], lp: [8.2, 27.4], lpw: [8.4, 27.4, 6.5],
      vz: 'South-east: Vastu’s fire corner',
@@ -291,7 +291,7 @@ window.HD = (() => {
     {t: 'dtable', r: [21.5, 38.75, 24.5, 44.75], n: 'Dining table, 6 seats'},
     {t: 'console', r: [21, 46.5, 28, 47.75], basin: 1, n: 'Crockery unit + wash basin'},
     {t: 'screen', r: [17.5, 42.5, 17.75, 47.75], n: 'Wooden screen'},
-    {t: 'plant', r: [27.2, 36.5, 28.1, 37.4], n: 'Plant'},
+    {t: 'plant', r: [27.35, 36.35, 28.2, 37.2], n: 'Plant'},
     {t: 'plant', r: [14.3, 53.75, 15.15, 54.6], n: 'Plant'},
     {t: 'counter', r: [2.75, 20.75, 12.75, 22.75], n: 'Front counter'},
     {t: 'counter', r: [2.75, 22.75, 4.75, 26.5], n: 'Side counter'},
@@ -1410,8 +1410,8 @@ window.HN = (() => {
     {p: [16.5, -3], look: [9.5, 9, 2.5], room: 'parking'}, {p: [7, -2.8], look: [2.3, 6.5, 1.4], room: 'bikes'},
     {p: [16.5, -2]}, {p: [17.3, 15]}, {p: [18.6, 16.7]}, {p: [27.8, 16.8]}, {p: [30, 18.4], look: [30, 46, 3.6], room: 'garden'},
     {p: [27.8, 16.8]}, {p: [18.6, 16.7]}, {p: [16.5, 18.2]}, {p: [16.5, 19]}, {p: [16.5, 22.5]}, {p: [16.3, 31.5], look: [24.5, 22.5, 3.6], room: 'living', spin: 1},
-    {p: [15.6, 36.5]}, {p: [16, 39.2], look: [24, 42.5, 3.2], room: 'dining', spin: 1},
-    {p: [15.4, 33]}, {p: [15.2, 28.5]}, {p: [11.5, 28.5]}, {p: [8.5, 27], look: [6.5, 21, 3.6], room: 'kitchen', spin: 1},
+    {p: [15.6, 36.5]}, {p: [16.4, 37.7]}, {p: [19.2, 37.7], look: [25.5, 45, 3], room: 'dining', spin: 1},
+    {p: [26.5, 37.7], face: [23, 41.75]}, {p: [26.5, 45.5], face: [23, 41.75]}, {p: [19, 45.6], face: [23, 41.75]}, {p: [19, 40.5], face: [23, 41.75]}, {p: [16, 39.6]}, {p: [15.4, 33]}, {p: [15.2, 28.5]}, {p: [11.5, 28.5]}, {p: [8.5, 27], look: [6.5, 21, 3.6], room: 'kitchen', spin: 1},
     {p: [5.25, 30]}, {p: [5.25, 35], look: [5, 40.5, 2.5], room: 'utility', spin: 1},
     {p: [5.25, 30]}, {p: [9, 28.5]}, {p: [14.6, 28.5]}, {p: [15.2, 33]}, {p: [15.3, 36.5]}, {p: [11.8, 36.4]}, {p: [11.75, 34.2], look: [9.9, 40.2, 4.3], room: 'pooja', spin: 1},
     {p: [11.8, 36.4]}, {p: [14.5, 36.5]}, {p: [14.5, 45.75]}, {p: [12, 45.75]}, {p: [9, 45.75], look: [4, 44, 3.4], room: 'cbath', spin: 1},
@@ -1452,7 +1452,8 @@ window.HN = (() => {
     const st = TOUR[tour.i];
     if (!tour.hold) {
       const [tx, ty] = st.p, dx = tx - P.x, dy = ty - P.y, dd = Math.hypot(dx, dy), step = 5.2 * dt;
-      if (dd > .05) { turnTo(Math.atan2(dy, dx), dt, 2.6); pitchTo(inS(P.x, P.y) ? .16 : -.05, dt); }
+      // a point with face: walk there while looking at that spot (round the dining table)
+      if (dd > .05) { const f = st.face; turnTo(f ? Math.atan2(f[1] - P.y, f[0] - P.x) : Math.atan2(dy, dx), dt, 2.6); pitchTo(f ? -.3 : inS(P.x, P.y) ? .16 : -.05, dt); }
       if (dd <= step) { P.x = tx; P.y = ty; } else { P.x += dx / dd * step; P.y += dy / dd * step; bob += dt * 9; }
       P.h = nearest(cands(P.x, P.y), P.h);
       if (dd <= step) {
