@@ -26,6 +26,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .prog b{color:var(--ink);font-size:16px}
 .prog svg{width:38px;height:38px;transform:rotate(-90deg)}.prog circle{fill:none;stroke:var(--line);stroke-width:4}
 #pring{stroke:var(--acc);stroke-dasharray:94.25;stroke-dashoffset:94.25;stroke-linecap:round;transition:stroke-dashoffset .6s}
+.mus{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 15px 0 12px;margin-left:-10px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap}
+.mus[aria-pressed=true]{background:var(--btn);color:var(--btni)}
+.mus svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.mus .sp{fill:currentColor}
+.mus .w,.mus[aria-pressed=true] .x{display:none}.mus[aria-pressed=true] .w{display:inline}
+@media(min-width:981px) and (max-width:1439px){.mus{padding:0}.mus span{display:none}}
 .app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:0}
 .stage{position:relative;overflow:hidden;background:#e9e2d6;touch-action:none;user-select:none;-webkit-user-select:none}
 #gl,#gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -121,6 +126,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
     <a href="#plan" data-m="plan">Plan &amp; sizes</a>
   </nav>
   <div class="prog" title="Rooms you have visited"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle id="pring" cx="18" cy="18" r="15"/></svg><span><b id="pv">0</b> of 20 places explored</span></div>
+  <button class="mus" id="music" aria-pressed="false" aria-label="Music" title="Play calm background music (M)"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="sp" d="M2.5 7.5h3l4.5-3.75v12.5L5.5 12.5h-3z"/><path class="w" d="M13 7.2a4 4 0 0 1 0 5.6M15.4 4.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M13.5 7.75l4.5 4.5M18 7.75l-4.5 4.5"/></svg><span>Music</span></button>
 </header>
 <main class="app">
   <section class="stage" id="stage">
@@ -1581,6 +1587,188 @@ window.HN = (() => {
 
 </script>
 <script>
+// Background music: a soft tanpura drone, a santoor-like melody in Raag Bhupali (Sa Re Ga Pa Dha, a calm
+// five-note evening raga) and a quiet warm pad. It is all made in the browser with Web Audio, so there is no
+// audio file to load and nothing to license. Browsers only allow sound after a tap or key press, so it fades in then.
+window.HM = (() => {
+  const SA = 146.83, f = s => SA * 2 ** (s / 12), rnd = Math.random;   // Sa = D3; s = semitones above Sa
+  const MEL = [7, 9, 12, 14, 16, 19, 21, 24, 26, 28];                  // Pa Dha Sa Re Ga Pa Dha Sa' Re' Ga'
+  const HOME = [2, 5, 7];                                              // phrases settle on Sa, Pa or upper Sa (places in MEL)
+  const TAN = [[-5, .5, 1.25], [0, .42, 1.25], [0, .42, 1.25], [-12, .62, 2]];  // tanpura strings Pa, Sa, Sa, low Sa: semitones, level, gap (s)
+  const PADV = [9, 16, 14, 7];                                         // the pad's moving voice: Dha, Ga, Re, Pa
+  const LEVEL = .5, KEY = 'hw2-music';
+
+  // Everything that makes sound, built on a live or an offline (test) audio context.
+  function engine(c) {
+    const sr = c.sampleRate, E = {night: false};
+    // a plucked or hammered string (Karplus-Strong): t60 = seconds to die away, bright = how sharp the strike is
+    const string = (freq, t60, bright) => {
+      const N = Math.max(16, Math.round(sr / freq - .5)), rate = freq * (N + .5) / sr;
+      const damp = Math.pow(.001, 1 / (freq * t60)), n = Math.floor(sr * (t60 + .2));
+      const buf = c.createBuffer(1, n, sr), d = buf.getChannelData(0), line = new Float32Array(N);
+      let lp = 0, m = 0, k = 0, pk = 0;
+      for (let i = 0; i < N; i++) { lp += (rnd() * 2 - 1 - lp) * bright; line[i] = lp; m += lp; }
+      m /= N; for (let i = 0; i < N; i++) line[i] -= m;
+      for (let i = 0; i < n; i++) {
+        const j = k + 1 === N ? 0 : k + 1, a = line[k];
+        line[k] = damp * .5 * (a + line[j]); d[i] = a; k = j;
+        if (Math.abs(a) > pk) pk = Math.abs(a);
+      }
+      const g = .9 / (pk || 1), fade = Math.floor(sr * .2);
+      for (let i = 0; i < n; i++) d[i] *= g * (i > n - fade ? (n - i) / fade : 1);
+      return {buf, rate};
+    };
+
+    // output: master volume, a tone filter (darker in the evening), a gentle compressor
+    const out = c.createGain(), tone = c.createBiquadFilter(), comp = c.createDynamicsCompressor();
+    out.gain.value = 0; tone.type = 'lowpass'; tone.frequency.value = 7000; tone.Q.value = .4;
+    comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = .02; comp.release.value = .4;
+    out.connect(tone); tone.connect(comp); comp.connect(c.destination);
+    // a soft room: reverb made from fading noise
+    const verb = c.createConvolver(), ir = c.createBuffer(2, Math.floor(sr * 2.8), sr), wet = c.createGain();
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { lp += (rnd() * 2 - 1 - lp) * .35; d[i] = lp * Math.pow(1 - i / d.length, 3); } }
+    verb.buffer = ir; wet.gain.value = .55; verb.connect(wet); wet.connect(out);
+
+    const B = {};
+    for (const s of MEL) B[s] = string(f(s), 3.2, .55);
+    for (const [s] of TAN) if (!B['t' + s]) B['t' + s] = string(f(s), 6.5, .4);
+    const play = (t, b, gain, pan, send, rate = 1) => {
+      const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), w = c.createGain();
+      s.buffer = b.buf; s.playbackRate.value = b.rate * rate; g.gain.value = gain; p.pan.value = pan; w.gain.value = send;
+      s.connect(g); g.connect(p); p.connect(out); g.connect(w); w.connect(verb); s.start(Math.max(t, c.currentTime));
+    };
+
+    // the pad: Sa and Pa held, a third voice slowly moving, all softened and gently breathing
+    const padF = c.createBiquadFilter(), padG = c.createGain(), padW = c.createGain(), lfo = c.createOscillator(), lfoG = c.createGain();
+    padF.type = 'lowpass'; padF.frequency.value = 700; padF.Q.value = .3; padG.gain.value = .045; padW.gain.value = .8;
+    padF.connect(padG); padG.connect(out); padG.connect(padW); padW.connect(verb);
+    lfo.frequency.value = .05; lfoG.gain.value = 220; lfo.connect(lfoG); lfoG.connect(padF.frequency); lfo.start();
+    const voice = s => [-6, 6].map(cents => { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f(s); o.detune.value = cents; o.connect(padF); o.start(); return o; });
+    voice(0); voice(7); const mv = voice(PADV[0]);
+
+    // the melody: short phrases that wander up and down the raga and come to rest on Sa or Pa
+    let tT = 0, tK = 0, mT = 0, pT = 0, pK = 0, left = 0, idx = 4;
+    const melody = t => {
+      if (left <= 0) { left = 4 + (rnd() * 4 | 0); return (E.night ? 5 : 3) + rnd() * 4; }
+      if (left === 1) idx = HOME.reduce((a, b) => Math.abs(b - idx) < Math.abs(a - idx) ? b : a);
+      else idx = Math.max(0, Math.min(MEL.length - 1, idx + [-2, -1, -1, 1, 1, 2][rnd() * 6 | 0]));
+      const v = (.55 + rnd() * .35) * (E.night ? .8 : 1), b = B[MEL[idx]], pan = (idx - 4.5) / 12;
+      // two strings a hair apart, like a santoor's paired strings
+      const strike = (tt, vv) => { play(tt, b, .2 * vv, pan - .12, .55, 2 ** (3 / 1200)); play(tt + .006, b, .2 * vv, pan + .12, .55, 2 ** (-3 / 1200)); };
+      strike(t, v);
+      if (left > 1 && rnd() < .14) { strike(t + .12, v * .6); strike(t + .24, v * .45); }   // a quick santoor roll now and then
+      if (left === 1 && idx === 7 && rnd() < .5) play(t + .02, B[MEL[2]], .1 * v, 0, .6);   // end on Sa with its octave
+      left--;
+      const d = [.6, .9, .9, 1.2, 1.2, 1.8][rnd() * 6 | 0] * (E.night ? 1.35 : 1);
+      return left ? d : d + 1.2;
+    };
+    // a small temple bell (for the pooja room): a few bright partials that ring away slowly
+    const bellSend = c.createGain(); bellSend.gain.value = .7; bellSend.connect(verb);
+    E.bell = t => {
+      const base = f(24);
+      [[1, .5, 6.5], [2.01, .22, 4], [2.76, .15, 3], [4.07, .08, 2], [5.4, .05, 1.4]].forEach(([r, g, dk], i) => {
+        for (const det of i ? [0] : [-1.1, 1.1]) {
+          const o = c.createOscillator(), e = c.createGain();
+          o.type = 'sine'; o.frequency.value = base * r + det;
+          e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g * (i ? .14 : .08), t + .004); e.gain.exponentialRampToValueAtTime(.0001, t + dk);
+          o.connect(e); e.connect(out); e.connect(bellSend); o.start(t); o.stop(t + dk + .1);
+        }
+      });
+    };
+    E.out = out;
+    E.begin = t => { tT = t + .3; mT = t + 1; pT = t + 14; };
+    E.schedule = until => {
+      while (tT < until) {
+        const [s, lv, gap] = TAN[tK];
+        play(tT + (rnd() - .5) * .05, B['t' + s], .32 * lv * (.85 + rnd() * .3), [-.25, .1, .2, -.1][tK], .35);
+        tT += gap * (E.night ? 1.15 : 1) + (rnd() - .5) * .06; tK = (tK + 1) % 4;
+      }
+      while (mT < until) mT += melody(mT);
+      while (pT < until) { pK = (pK + 1) % PADV.length; for (const o of mv) o.frequency.setTargetAtTime(f(PADV[pK]), pT, 2.5); pT += 16; }
+    };
+    E.setNight = (v, t) => { E.night = v; tone.frequency.setTargetAtTime(v ? 2600 : 7000, t, 1.5); };
+    return E;
+  }
+
+  // ---------- live playback, the Music button, and the first tap
+  let ctx = null, E = null, want = false, night = false, btn = null;
+  const pref = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } };
+  const save = v => { try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (e) {} };
+  const fade = (to, secs) => { const g = E.out.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + secs); };
+  function show() {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', want);
+    btn.title = want ? 'Music on · tap to turn it off (M)' : 'Play calm background music (M)';
+  }
+  function start() {
+    want = true; show();
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { want = false; show(); return; }
+      ctx = new AC(); E = engine(ctx); E.setNight(night, 0); E.begin(ctx.currentTime);
+      setInterval(() => { if (ctx.state === 'running') E.schedule(ctx.currentTime + .8); }, 150);
+    }
+    ctx.resume(); fade(LEVEL, 4);
+  }
+  function stop() {
+    want = false; show();
+    if (!ctx) return;
+    fade(0, 1.2); setTimeout(() => { if (!want) ctx.suspend(); }, 1400);
+  }
+  function bind(b) {
+    btn = b; show();
+    b.addEventListener('click', () => { if (want) { stop(); save(false); } else { start(); save(true); } });
+    // the first tap or key press anywhere starts it, unless it was turned off on an earlier visit;
+    // later taps wake it again if a phone paused it (for example after the screen locked)
+    let tried = false;
+    const gesture = e => {
+      if (btn.contains(e.target)) return;
+      if (e.type === 'keydown' && (/^(Escape|Tab|Shift|Control|Alt|Meta)$/.test(e.key) || e.code === 'KeyM')) return;
+      if (!tried) { tried = true; if (pref() && !want) start(); return; }
+      if (want && ctx && ctx.state !== 'running' && !document.hidden) ctx.resume();
+    };
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(n => addEventListener(n, gesture, true));
+    // M turns it on or off
+    addEventListener('keydown', e => {
+      if (e.code !== 'KeyM' || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      tried = true; if (want) { stop(); save(false); } else { start(); save(true); }
+    });
+    // quiet while the page is hidden; a phone may also pause it when the screen locks, and a tap brings it back
+    document.addEventListener('visibilitychange', () => {
+      if (!ctx || !want) return;
+      if (document.hidden) ctx.suspend();
+      else ctx.resume().then(() => { const g = E.out.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(0, t); g.linearRampToValueAtTime(LEVEL, t + 2); }).catch(() => {});
+    });
+  }
+  function setNight(v) { night = v; if (E) E.setNight(v, ctx.currentTime); }
+  let lastBell = -99;
+  function bell() {
+    if (!want || !ctx || ctx.state !== 'running' || ctx.currentTime - lastBell < 30) return;
+    lastBell = ctx.currentTime; E.bell(ctx.currentTime + .05);
+  }
+
+  // test helper: render a stretch offline and measure it (dBFS)
+  async function render(secs = 60, bellAt = -1, nightMode = false, keep = false) {
+    const c = new OfflineAudioContext(2, Math.floor(44100 * secs), 44100), e = engine(c);
+    e.out.gain.value = LEVEL; e.setNight(nightMode, 0); e.begin(0); e.schedule(secs); if (bellAt >= 0) e.bell(bellAt);
+    const r = await c.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1), win = [];
+    let pk = 0, sum = 0, bad = 0, ws = 0, wn = 0;
+    for (let i = 0; i < L.length; i++) {
+      const a = Math.max(Math.abs(L[i]), Math.abs(R[i]));
+      if (!(a < 10)) { bad++; continue; }
+      pk = Math.max(pk, a); sum += L[i] * L[i] + R[i] * R[i]; ws += L[i] * L[i] + R[i] * R[i];
+      if (++wn === 44100) { win.push(Math.sqrt(ws / (2 * wn))); ws = wn = 0; }
+    }
+    const db = x => +(20 * Math.log10(x)).toFixed(1);
+    if (keep) HM.lastRender = r;
+    return {peak: db(pk), rms: db(Math.sqrt(sum / (2 * L.length))), loudestSecond: db(Math.max(...win)), quietestSecond: db(Math.min(...win.slice(6))), badSamples: bad};
+  }
+
+  return {bind, start, stop, setNight, bell, render, get playing() { return want; }, get state() { return ctx ? ctx.state : 'none'; }};
+})();
+
+</script>
+<script>
 {
   const D = HD, $ = s => document.querySelector(s), fmt = n => Math.round(n).toLocaleString('en-IN');
   const TOTAL = D.ROOMS.length, touch = matchMedia('(pointer: coarse)').matches;
@@ -1800,6 +1988,7 @@ window.HN = (() => {
     const nx = i.end ? 'Walk on my own' : 'Next room'; $('#cb-next').setAttribute('aria-label', nx); $('#cb-next').title = nx;
     liftMini();
     if (i.room) { select(i.room, {quiet: true}); visit(i.room); }
+    if (i.room === 'pooja') HM.bell();
   }
 
   // ---------- events
@@ -1813,7 +2002,7 @@ window.HN = (() => {
   });
   $('#tools').addEventListener('click', e => {
     const id = e.target.closest('button')?.id; if (!id) return;
-    if (id === 't-night') { st.night = !st.night; HW.setNight(st.night); tools(); }
+    if (id === 't-night') { st.night = !st.night; HW.setNight(st.night); HM.setNight(st.night); tools(); }
     if (id === 't-roof') setRoof(!st.roof);
     if (id === 't-home') { st.spin = false; HW.setSpin(false); HW.home(); tools(); }
     if (id === 't-front') { st.spin = false; HW.setSpin(false); setRoof(true); HW.front(); }
@@ -1853,12 +2042,12 @@ window.HN = (() => {
   });
 
   // ---------- boot
-  split(); list(); ring(); card(st.sel); planEvents();
+  split(); list(); ring(); card(st.sel); planEvents(); HM.bind($('#music'));
   route();
   HW.init($('#gl'), $('#lbls')).then(() => {
     st.ready = true; $('#load').remove();
     HN.init($('#stage'), $('#joy'), {
-      onRoom: id => { if (st.mode !== 'walk' || !id) return; const rm = D.byId[id]; select(id, {quiet: true}); toast(rm.n, `${D.dims(rm)} · ${fmt(D.area(rm))} sq ft`); visit(id); },
+      onRoom: id => { if (st.mode !== 'walk' || !id) return; const rm = D.byId[id]; select(id, {quiet: true}); toast(rm.n, `${D.dims(rm)} · ${fmt(D.area(rm))} sq ft`); visit(id); if (id === 'pooja') HM.bell(); },
       onPose: (x, y, a) => { if (me) me.innerHTML = HP.meMarkup(x, y, a, false); },
       onTour,
       onFade: fn => { const f = $('#fade'); f.classList.add('on'); setTimeout(() => { fn(); setTimeout(() => f.classList.remove('on'), 80); }, 400); },
