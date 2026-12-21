@@ -1700,23 +1700,40 @@ window.HM = (() => {
     btn.setAttribute('aria-pressed', want);
     btn.title = want ? 'Music on · tap to turn it off (M)' : 'Play calm background music (M)';
   }
+  // An iPhone keeps web-page sound silent while the phone is on silent mode, unless the page asks to be
+  // treated like a video. Safari 16.4+ has navigator.audioSession for that; older iPhones get the same effect
+  // from a looping silent <audio> element started in the tap.
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let keep = null;
+  function session(on) {
+    try { if (navigator.audioSession) { navigator.audioSession.type = on ? 'playback' : 'auto'; return; } } catch (e) {}
+    if (!IOS) return;
+    if (!keep) { keep = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); keep.loop = true; keep.setAttribute('playsinline', ''); }
+    if (on) keep.play().catch(() => {}); else keep.pause();
+  }
+  const wake = () => ctx.resume().catch(() => {});
+  let hintT = 0;
   function start() {
-    want = true; show();
+    want = true; show(); session(true);
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { want = false; show(); return; }
       ctx = new AC(); E = engine(ctx); E.setNight(night, 0); E.begin(ctx.currentTime);
       setInterval(() => { if (ctx.state === 'running') E.schedule(ctx.currentTime + .8); }, 150);
     }
-    ctx.resume(); fade(LEVEL, 4);
+    wake(); fade(LEVEL, 4);
+    // if the browser still holds the sound back, say how to start it rather than show a silent "on" button
+    clearTimeout(hintT);
+    hintT = setTimeout(() => { if (want && ctx.state !== 'running' && !document.hidden && opts.blocked) opts.blocked(); }, 1200);
   }
   function stop() {
     want = false; show();
     if (!ctx) return;
-    fade(0, 1.2); setTimeout(() => { if (!want) ctx.suspend(); }, 1400);
+    fade(0, 1.2); setTimeout(() => { if (!want) { ctx.suspend(); session(false); } }, 1400);
   }
-  function bind(b) {
-    btn = b; show();
+  let opts = {};
+  function bind(b, o) {
+    btn = b; opts = o || {}; show();
     b.addEventListener('click', () => { if (want) { stop(); save(false); } else { start(); save(true); } });
     // the first tap or key press anywhere starts it, unless it was turned off on an earlier visit;
     // later taps wake it again if a phone paused it (for example after the screen locked)
@@ -1724,10 +1741,11 @@ window.HM = (() => {
     const gesture = e => {
       if (btn.contains(e.target)) return;
       if (e.type === 'keydown' && (/^(Escape|Tab|Shift|Control|Alt|Meta)$/.test(e.key) || e.code === 'KeyM')) return;
-      if (!tried) { tried = true; if (pref() && !want) start(); return; }
-      if (want && ctx && ctx.state !== 'running' && !document.hidden) ctx.resume();
+      if (!tried) { tried = true; if (pref() && !want) { start(); return; } }
+      if (want && ctx && ctx.state !== 'running' && !document.hidden) { session(true); wake(); }
     };
-    ['pointerup', 'touchend', 'click', 'keydown'].forEach(n => addEventListener(n, gesture, true));
+    // touchend and click are the taps every browser, iPhone Safari included, accepts for starting sound
+    ['touchend', 'click', 'keydown'].forEach(n => addEventListener(n, gesture, true));
     // M turns it on or off
     addEventListener('keydown', e => {
       if (e.code !== 'KeyM' || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
@@ -2042,7 +2060,7 @@ window.HM = (() => {
   });
 
   // ---------- boot
-  split(); list(); ring(); card(st.sel); planEvents(); HM.bind($('#music'));
+  split(); list(); ring(); card(st.sel); planEvents(); HM.bind($('#music'), {blocked: () => toast('Music', 'Tap anywhere to start the calm music')});
   route();
   HW.init($('#gl'), $('#lbls')).then(() => {
     st.ready = true; $('#load').remove();
